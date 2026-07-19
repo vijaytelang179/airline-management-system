@@ -5,6 +5,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
@@ -14,10 +15,16 @@ import java.util.function.Function;
 public class JwtUtil {
 
     // In production, this should come from an environment variable, not hardcoded
-    private static final String SECRET_KEY_STRING = "airlineManagementSystemSuperSecretKeyForJWTTokenGeneration2026";
+    @Value("${JWT_SECRET:airlineManagementSystemSuperSecretKeyForJWTTokenGeneration2026}")
+    private String SECRET_KEY_STRING;
 
-    private final SecretKey secretKey = Keys.hmacShaKeyFor(SECRET_KEY_STRING.getBytes());
+    private SecretKey secretKey;
 
+    @jakarta.annotation.PostConstruct
+    public void init() {
+        this.secretKey = Keys.hmacShaKeyFor(SECRET_KEY_STRING.getBytes());
+    }
+    
     private static final long EXPIRATION_TIME = 1000 * 60 * 60 * 10; // 10 hours
 
     public String generateToken(String email, String role) {
